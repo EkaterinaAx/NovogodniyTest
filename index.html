@@ -2,736 +2,146 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Новогодняя книга: что почитать?</title>
-<meta name="description" content="Уютный интерактивный тест, который подберёт вам идеальную новогоднюю книгу для зимнего вечера." />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="Пройди новогодний литературный тест и узнай, какую зимнюю книгу тебе стоит прочитать!">
 
-<!-- Шрифты (с fallback на системные, чтобы работало и офлайн) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Новогодняя книга: что почитать?</title>
 
-<style>
-  /* ===== БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС ===== */
-  :root {
-    --night-deep: #0a1128;        /* глубокое ночное небо */
-    --night-mid: #152238;         /* средний синий */
-    --night-soft: #1e2f4d;        /* мягкий синий */
-    --gold: #d4af37;              /* тёплое золото */
-    --gold-light: #f0d77a;        /* светлое золото */
-    --red-warm: #a83232;          /* тёплый красный */
-    --red-deep: #7a1f1f;          /* глубокий красный */
-    --snow: #f5f5f5;              /* цвет снега */
-    --snow-soft: #e8ecef;         /* мягкий снег */
-    --shadow: rgba(0, 0, 0, 0.4);
-    --font-display: 'Cormorant Garamond', 'Georgia', serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  html, body {
-    height: 100%;
-  }
-
-  body {
-    font-family: var(--font-body);
-    color: var(--snow);
-    background:
-      radial-gradient(ellipse at top, #1a2a4a 0%, var(--night-deep) 60%),
-      linear-gradient(180deg, var(--night-deep) 0%, #050814 100%);
-    background-attachment: fixed;
-    min-height: 100vh;
-    overflow-x: hidden;
-    line-height: 1.6;
-    position: relative;
-  }
-
-  /* ===== ЭФФЕКТ ПАДАЮЩЕГО СНЕГА ===== */
-  .snow-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-    overflow: hidden;
-  }
-
-  .snowflake {
-    position: absolute;
-    top: -10px;
-    color: #fff;
-    user-select: none;
-    pointer-events: none;
-    opacity: 0;
-    animation: snowfall linear infinite;
-    text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
-  }
-
-  @keyframes snowfall {
-    0% {
-      transform: translateY(0) translateX(0) rotate(0deg);
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.8;
-    }
-    90% {
-      opacity: 0.6;
-    }
-    100% {
-      transform: translateY(105vh) translateX(var(--drift, 30px)) rotate(360deg);
-      opacity: 0;
-    }
-  }
-
-  /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
-  .app {
-    position: relative;
-    z-index: 2;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem 1rem;
-  }
-
-  .screen {
-    width: 100%;
-    max-width: 720px;
-    background: linear-gradient(
-      160deg,
-      rgba(30, 47, 77, 0.85) 0%,
-      rgba(21, 34, 56, 0.9) 100%
-    );
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 20px;
-    padding: 3rem 2.5rem;
-    box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-      0 0 80px rgba(212, 175, 55, 0.08);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    position: relative;
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-    display: none;
-  }
-
-  .screen.active {
-    display: block;
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  /* Декоративные уголки */
-  .screen::before,
-  .screen::after {
-    content: '';
-    position: absolute;
-    width: 40px;
-    height: 40px;
-    border: 2px solid var(--gold);
-    opacity: 0.5;
-  }
-  .screen::before {
-    top: 15px; left: 15px;
-    border-right: none; border-bottom: none;
-    border-top-left-radius: 8px;
-  }
-  .screen::after {
-    bottom: 15px; right: 15px;
-    border-left: none; border-top: none;
-    border-bottom-right-radius: 8px;
-  }
-
-  /* ===== СТАРТОВЫЙ ЭКРАН ===== */
-  .start-screen .ornament {
-    font-size: 2.5rem;
-    color: var(--gold);
-    text-align: center;
-    margin-bottom: 1rem;
-    letter-spacing: 0.5rem;
-  }
-
-  .start-screen h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 600;
-    text-align: center;
-    color: var(--snow);
-    margin-bottom: 0.5rem;
-    line-height: 1.2;
-    letter-spacing: 0.02em;
-  }
-
-  .start-screen .subtitle {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
-    color: var(--gold-light);
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .start-screen .description {
-    text-align: center;
-    color: var(--snow-soft);
-    font-size: 1rem;
-    margin-bottom: 2.5rem;
-    max-width: 500px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  /* ===== КНОПКИ ===== */
-  .btn {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    padding: 0.9rem 2.5rem;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
-    color: var(--night-deep);
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow:
-      0 4px 15px rgba(212, 175, 55, 0.3),
-      0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-    display: inline-block;
-    text-transform: uppercase;
-  }
-
-  .btn:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 8px 25px rgba(212, 175, 55, 0.45),
-      0 0 0 1px rgba(255, 255, 255, 0.2) inset;
-  }
-
-  .btn:active {
-    transform: translateY(0);
-  }
-
-  .btn-center {
-    display: flex;
-    justify-content: center;
-  }
-
-  /* ===== ПРОГРЕСС-БАР ===== */
-  .progress-wrap {
-    margin-bottom: 2rem;
-  }
-
-  .progress-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.6rem;
-    font-family: var(--font-display);
-    font-size: 0.95rem;
-    color: var(--gold-light);
-    letter-spacing: 0.05em;
-  }
-
-  .progress-bar {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
-    border-radius: 10px;
-    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-  }
-
-  /* ===== ЭКРАН ВОПРОСА ===== */
-  .question-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 3.5vw, 1.9rem);
-    font-weight: 600;
-    color: var(--snow);
-    margin-bottom: 1.8rem;
-    line-height: 1.35;
-    text-align: center;
-  }
-
-  .question-title::before {
-    content: '❄ ';
-    color: var(--gold);
-    font-size: 0.9em;
-  }
-
-  .question-title::after {
-    content: ' ❄';
-    color: var(--gold);
-    font-size: 0.9em;
-  }
-
-  .answers {
-    display: flex;
-    flex-direction: column;
-    gap: 0.8rem;
-  }
-
-  .answer {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 12px;
-    padding: 1rem 1.3rem;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    color: var(--snow);
-    font-size: 1rem;
-    text-align: left;
-    font-family: var(--font-body);
-    display: flex;
-    align-items: flex-start;
-    gap: 0.8rem;
-    line-height: 1.5;
-  }
-
-  .answer:hover {
-    background: rgba(212, 175, 55, 0.1);
-    border-color: var(--gold);
-    transform: translateX(4px);
-  }
-
-  .answer-letter {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: rgba(212, 175, 55, 0.15);
-    color: var(--gold-light);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 0.95rem;
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    margin-top: 2px;
-  }
-
-  .answer.selected {
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.08));
-    border-color: var(--gold);
-  }
-
-  .answer.selected .answer-letter {
-    background: var(--gold);
-    color: var(--night-deep);
-  }
-
-  /* ===== ЭКРАН РЕЗУЛЬТАТА ===== */
-  .result-screen {
-    text-align: center;
-  }
-
-  .result-header {
-    font-family: var(--font-display);
-    font-style: italic;
-    color: var(--gold-light);
-    font-size: 1.1rem;
-    margin-bottom: 1.5rem;
-    letter-spacing: 0.05em;
-  }
-
-  .book-cover {
-    width: 220px;
-    height: 320px;
-    margin: 0 auto 2rem;
-    position: relative;
-    perspective: 1000px;
-    transition: transform 0.6s ease;
-  }
-
-  .book-cover:hover {
-    transform: rotateY(-8deg) translateY(-4px);
-  }
-
-  .book-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 4px 10px 10px 4px;
-    background: linear-gradient(135deg, var(--book-color-1, #8b1a1a) 0%, var(--book-color-2, #5c0f0f) 100%);
-    box-shadow:
-      /* Тень справа — имитация корешка */
-      8px 8px 20px rgba(0, 0, 0, 0.5),
-      -2px 0 0 rgba(0, 0, 0, 0.3) inset,
-      2px 0 0 rgba(255, 255, 255, 0.1) inset,
-      /* Золотая рамка */
-      0 0 0 2px var(--book-accent, var(--gold)),
-      0 0 0 4px rgba(0, 0, 0, 0.3);
-    padding: 1.5rem 1.2rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    overflow: hidden;
-  }
-
-  /* Декоративные уголки обложки */
-  .book-inner::before,
-  .book-inner::after {
-    content: '';
-    position: absolute;
-    width: 25px;
-    height: 25px;
-    border: 1.5px solid var(--book-accent, var(--gold));
-    opacity: 0.7;
-  }
-  .book-inner::before {
-    top: 12px; left: 12px;
-    border-right: none; border-bottom: none;
-  }
-  .book-inner::after {
-    bottom: 12px; right: 12px;
-    border-left: none; border-top: none;
-  }
-
-  .book-ornament-top,
-  .book-ornament-bottom {
-    color: var(--book-accent, var(--gold));
-    font-size: 1.2rem;
-    letter-spacing: 0.3rem;
-    opacity: 0.8;
-  }
-
-  .book-title {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 600;
-    color: var(--book-accent, var(--gold));
-    line-height: 1.25;
-    margin: 0.5rem 0;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  }
-
-  .book-author {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 0.95rem;
-    color: var(--snow);
-    opacity: 0.9;
-    margin-top: 0.5rem;
-  }
-
-  .book-category {
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--book-accent, var(--gold));
-    opacity: 0.7;
-    margin-bottom: 0.3rem;
-  }
-
-  .result-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 2.2rem);
-    font-weight: 600;
-    color: var(--snow);
-    margin-bottom: 0.5rem;
-    line-height: 1.2;
-  }
-
-  .result-author {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.2rem;
-    color: var(--gold-light);
-    margin-bottom: 1.5rem;
-  }
-
-  .result-description {
-    background: rgba(255, 255, 255, 0.04);
-    border-left: 3px solid var(--gold);
-    padding: 1.2rem 1.5rem;
-    border-radius: 0 10px 10px 0;
-    margin: 1.5rem 0 2rem;
-    text-align: left;
-    color: var(--snow-soft);
-    font-size: 1rem;
-    line-height: 1.7;
-  }
-
-  .result-description strong {
-    color: var(--gold-light);
-    font-weight: 500;
-  }
-
-  /* ===== АДАПТИВНОСТЬ ===== */
-  @media (max-width: 600px) {
-    .screen {
-      padding: 2rem 1.3rem;
-      border-radius: 16px;
-    }
-
-    .screen::before,
-    .screen::after {
-      width: 28px;
-      height: 28px;
-    }
-    .screen::before { top: 10px; left: 10px; }
-    .screen::after { bottom: 10px; right: 10px; }
-
-    .answer {
-      padding: 0.9rem 1rem;
-      font-size: 0.95rem;
-    }
-
-    .book-cover {
-      width: 180px;
-      height: 260px;
-    }
-
-    .book-title {
-      font-size: 1.15rem;
-    }
-
-    .btn {
-      padding: 0.8rem 1.8rem;
-      font-size: 1rem;
-    }
-  }
-
-  @media (max-width: 380px) {
-    .screen {
-      padding: 1.5rem 1rem;
-    }
-    .book-cover {
-      width: 160px;
-      height: 230px;
-    }
-  }
-
-  /* ===== АНИМАЦИЯ ПОЯВЛЕНИЯ ===== */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(15px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .fade-in-up {
-    animation: fadeInUp 0.5s ease forwards;
-  }
-
-  /* Уважение к настройкам пользователя */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-</style>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
+
 <body>
 
-<!-- Контейнер для снежинок (создаётся через JS) -->
-<div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+  <div class="snow-layer" id="snowLayer"></div>
 
-<div class="app">
+  <header class="header">
+    <div class="header-decoration">✦ ❄ ✦</div>
+    <div class="logo">Зимняя книжная история</div>
+    <div class="header-decoration">✦ ❄ ✦</div>
+  </header>
 
-  <!-- ========== СТАРТОВЫЙ ЭКРАН ========== -->
-  <section class="screen start-screen active" id="startScreen">
-    <div class="ornament">❄ ✦ ❄</div>
-    <h1>Новогодняя книга</h1>
-    <p class="subtitle">что почитать зимним вечером?</p>
-    <p class="description">
-      Ответьте на семь уютных вопросов — и мы подберём для вас идеальную
-      праздничную историю. Тёплый плед, чашка чая и правильная книга
-      уже ждут вас.
-    </p>
-    <div class="btn-center">
-      <button class="btn" id="startBtn">Начать тест</button>
-    </div>
-  </section>
+  <main class="main-container">
 
-  <!-- ========== ЭКРАН ВОПРОСА ========== -->
-  <section class="screen quiz-screen" id="quizScreen">
-    <div class="progress-wrap">
-      <div class="progress-info">
-        <span id="progressLabel">Вопрос 1 из 7</span>
-        <span id="progressPercent">0%</span>
+    <!-- Стартовый экран -->
+    <section class="screen active" id="startScreen">
+
+      <div class="book-decoration">📖</div>
+
+      <p class="eyebrow">ВРЕМЯ ВОЛШЕБНЫХ ИСТОРИЙ</p>
+
+      <h1>Новогодняя книга:<br>
+        <span>что почитать?</span>
+      </h1>
+
+      <p class="intro">
+        У каждой зимы есть своя история.
+        Ответь на 8 вопросов, и мы подберём книгу,
+        которая подарит тебе настоящее праздничное настроение.
+      </p>
+
+      <div class="start-details">
+        <span>❄ 8 вопросов</span>
+        <span>📚 8 книг</span>
+        <span>✨ 1 рекомендация</span>
       </div>
-      <div class="progress-bar">
+
+      <button class="main-button" id="startButton">
+        Подобрать книгу <span>→</span>
+      </button>
+
+      <p class="small-note">Устройся поуютнее. Путешествие начинается!</p>
+
+    </section>
+
+
+    <!-- Экран вопросов -->
+    <section class="screen" id="quizScreen">
+
+      <div class="quiz-top">
+        <span class="question-counter" id="questionCounter">
+          Вопрос 1 из 8
+        </span>
+        <span class="quiz-icon">📚</span>
+      </div>
+
+      <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-    </div>
 
-    <h2 class="question-title" id="questionTitle">Вопрос</h2>
+      <div class="question-card">
 
-    <div class="answers" id="answersContainer">
-      <!-- Варианты ответов генерируются через JS -->
-    </div>
-  </section>
+        <p class="eyebrow">ТВОЁ ЛИТЕРАТУРНОЕ НАСТРОЕНИЕ</p>
 
-  <!-- ========== ЭКРАН РЕЗУЛЬТАТА ========== -->
-  <section class="screen result-screen" id="resultScreen">
-    <p class="result-header">Ваша книга этого вечера ✦</p>
+        <h2 id="questionText"></h2>
 
-    <div class="book-cover" id="bookCover">
-      <div class="book-inner" id="bookInner">
-        <div class="book-ornament-top">❦ ❦ ❦</div>
-        <div>
-          <div class="book-category" id="bookCategory">Классика</div>
-          <div class="book-title" id="bookTitle">Название книги</div>
-          <div class="book-author" id="bookAuthor">Автор</div>
+        <div class="answers" id="answers"></div>
+
+        <div class="quiz-bottom">
+          <p class="hint">Выбери один вариант ответа</p>
+          <button class="main-button" id="nextButton" disabled>
+            Далее <span>→</span>
+          </button>
         </div>
-        <div class="book-ornament-bottom">❦ ❦ ❦</div>
+
       </div>
-    </div>
 
-    <h2 class="result-title" id="resultTitle">Название</h2>
-    <p class="result-author" id="resultAuthor">Автор</p>
+    </section>
 
-    <div class="result-description" id="resultDescription">
-      Описание книги
-    </div>
 
-    <div class="btn-center">
-      <button class="btn" id="restartBtn">Пройти заново</button>
-    </div>
-  </section>
+    <!-- Экран результата -->
+    <section class="screen" id="resultScreen">
 
-</div>
+      <p class="eyebrow">ТВОЯ ЗИМНЯЯ ЛИТЕРАТУРНАЯ НАХОДКА</p>
 
-<script>
-/* =========================================================
-   ДАННЫЕ ТЕСТА
-   ========================================================= */
+      <h2 class="result-heading">Твоя новогодняя книга!</h2>
 
-/*
-  Структура вопросов:
-  - title: текст вопроса
-  - answers: массив вариантов ответа
-    - letter: буква варианта (А, Б, В, ...)
-    - text: текст варианта
-    - profile: номер профиля (1..5), которому начисляется +1 балл
-*/
-const questions = [
-  {
-    title: 'Какое настроение вы хотите создать этим вечером?',
-    answers: [
-      { letter: 'А', text: 'Загадочное и волнующее, как в детстве', profile: 1 },
-      { letter: 'Б', text: 'Душевное, с мыслями о важном и вечном', profile: 2 },
-      { letter: 'В', text: 'Возвышенное, немного меланхоличное и чистое', profile: 3 },
-      { letter: 'Г', text: 'Сказочное, с верой в чудеса и русскую зиму', profile: 4 },
-      { letter: 'Д', text: 'Тёплое, ироничное и очень жизненное', profile: 5 }
-    ]
-  },
-  {
-    title: 'Ваш идеальный новогодний подарок?',
-    answers: [
-      { letter: 'А', text: 'Неожиданный и немного магический сувенир', profile: 1 },
-      { letter: 'Б', text: 'Что-то, что поможет изменить жизнь к лучшему', profile: 2 },
-      { letter: 'В', text: 'Хрустальная снежинка или цветок, который не тает', profile: 3 },
-      { letter: 'Г', text: 'Подарок, сделанный своими руками с душой', profile: 4 },
-      { letter: 'Д', text: 'Смешная безделушка или забавная книга', profile: 5 }
-    ]
-  },
-  {
-    title: 'Какое угощение на праздничном столе вам ближе?',
-    answers: [
-      { letter: 'А', text: 'Марципан, имбирные пряники и горячий шоколад', profile: 1 },
-      { letter: 'Б', text: 'Рождественский гусь с яблоками и пряный эль', profile: 2 },
-      { letter: 'В', text: 'Леденцы на палочке и лёгкий морозный воздух', profile: 3 },
-      { letter: 'Г', text: 'Горячие блины, мёд и травяной чай', profile: 4 },
-      { letter: 'Д', text: 'Оливье, шампанское и мандарины', profile: 5 }
-    ]
-  },
-  {
-    title: 'Какая погода за окном лучше всего подходит для чтения?',
-    answers: [
-      { letter: 'А', text: 'Снегопад, скрывающий тайны ночного города', profile: 1 },
-      { letter: 'Б', text: 'Ясная, морозная ночь с яркими звёздами', profile: 2 },
-      { letter: 'В', text: 'Метель и вьюга, завывающая в трубе', profile: 3 },
-      { letter: 'Г', text: 'Лёгкий пушистый снег и огоньки в окнах изб', profile: 4 },
-      { letter: 'Д', text: 'Слякоть и ветер, но в комнате натоплена печь', profile: 5 }
-    ]
-  },
-  {
-    title: 'Какое качество главного героя вы цените больше всего?',
-    answers: [
-      { letter: 'А', text: 'Смелость и богатое воображение', profile: 1 },
-      { letter: 'Б', text: 'Способность раскаяться и стать лучше', profile: 2 },
-      { letter: 'В', text: 'Верность, чистота сердца и стойкость', profile: 3 },
-      { letter: 'Г', text: 'Доброта, наивность и связь с природой', profile: 4 },
-      { letter: 'Д', text: 'Живой ум, наблюдательность и чувство юмора', profile: 5 }
-    ]
-  },
-  {
-    title: 'Что для вас значит Новый год / Рождество?',
-    answers: [
-      { letter: 'А', text: 'Время, когда оживают игрушки и сбываются мечты', profile: 1 },
-      { letter: 'Б', text: 'Повод простить обиды и собрать семью за одним столом', profile: 2 },
-      { letter: 'В', text: 'Время торжества красоты, холода и верной любви', profile: 3 },
-      { letter: 'Г', text: 'Пора волшебства, народных традиций и чудес', profile: 4 },
-      { letter: 'Д', text: 'Отличный повод для иронии над суетой и радостей быта', profile: 5 }
-    ]
-  },
-  {
-    title: 'Как должна заканчиваться идеальная праздничная история?',
-    answers: [
-      { letter: 'А', text: 'Победой добра над злом и пробуждением от чар', profile: 1 },
-      { letter: 'Б', text: 'Всеобщим примирением и радостным пиром', profile: 2 },
-      { letter: 'В', text: 'Жертвой ради любимого человека и чудом спасения', profile: 3 },
-      { letter: 'Г', text: 'Волшебным превращением и обретением души', profile: 4 },
-      { letter: 'Д', text: 'Неожиданным поворотом, который заставит улыбнуться', profile: 5 }
-    ]
-  }
-];
+      <div class="result-card">
 
-/*
-  Результаты теста — 5 профилей (книг).
-  Каждый профиль содержит:
-    - title: название книги
-    - author: автор
-    - category: категория (для обложки)
-    - description: описание, почему эта книга подходит
-    - colors: цвета обложки (основной градиент + акцент)
-*/
-const profiles = {
-  1: {
-    title: 'Щелкунчик и Мышиный король',
-    author: 'Э.Т.А. Гофман',
-    category: 'Зарубежная классика',
-    description:
-      'Если вы выбрали этот профиль, вам по душе <strong>магия, тайны и вера в то, что под Новый год оживают даже игрушки</strong>. Эта книга перенесёт вас в гостиную Марии, где разворачивается эпическая битва и рождается настоящая сказка — немного тёмная, немного волшебная и очень уютная.',
-    colors: {
-      c1: '#8b1a1a',   // тёмно-красный
-      c2: '#4a0a0a',   // глубокий бордовый
-      accent: '#d4af37' // золото
-    }
-  },
-  2: {
-    title: 'Рождественская песнь',
-    author: 'Чарльз Диккенс',
-    category: 'Зарубежная классика',
-    description:
-      'Вы цените <strong>глубокие смыслы, семейные ценности и веру в то
+        <div class="book-cover-wrapper">
+          <img id="bookCover" src="" alt="Обложка рекомендованной книги">
+        </div>
+
+        <div class="book-info">
+          <p class="book-label">ТЕБЕ СТОИТ ПРОЧИТАТЬ</p>
+
+          <h3 id="bookTitle"></h3>
+
+          <p class="book-author" id="bookAuthor"></p>
+
+          <div class="book-description" id="bookDescription"></div>
+
+          <div class="why-box">
+            <strong>Почему эта книга?</strong>
+            <p id="bookReason"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="final-message">
+        ✨ Пусть эта история станет частью твоего зимнего волшебства!
+      </p>
+
+      <button class="main-button" id="restartButton">
+        Пройти тест ещё раз ↻
+      </button>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <span>❄</span>
+    Новогодние истории начинаются с одной книги
+    <span>❄</span>
+  </footer>
+
+</body>
+</html>
